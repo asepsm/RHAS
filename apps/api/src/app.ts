@@ -1,11 +1,11 @@
-import express from 'express';
+import express, { type Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
 import router from './routes/index.js';
 
-const app = express();
+const app: Express = express();
 
 app.use(helmet());
 

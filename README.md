@@ -18,3 +18,4 @@ Rasyha Human Resource Attendance System
 ```bash
 pnpm install
 pnpm dev
+```

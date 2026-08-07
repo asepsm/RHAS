@@ -1,14 +1,8 @@
-import { Router } from 'express';
+import { Router, type Router as ExpressRouter } from 'express';
+import { healthRoutes } from '../modules/health/index.js';
 
-const router = Router();
+const router: ExpressRouter = Router();
 
-router.get('/health', (_, res) => {
-  res.json({
-    success: true,
-    message: 'RHAS API Running',
-    version: '1.0.0-alpha',
-    timestamp: new Date(),
-  });
-});
+router.use('/health', healthRoutes);
 
 export default router;
