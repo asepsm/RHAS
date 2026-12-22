@@ -61,3 +61,12 @@ Setiap perubahan dicatat di `audit_log` (tanpa kata sandi). Akun dan kantor tida
 - Jadwal dan shift belum dipakai: keterlambatan belum dihitung.
 - Koordinat dikirim oleh HP, sehingga aplikasi GPS palsu belum bisa dideteksi.
 - Verifikasi wajah belum aktif.
+
+## Aturan izin/cuti
+
+- Jenis awal: Cuti Tahunan, Izin, Sakit.
+- Jumlah hari dihitung sebagai hari kalender (hari libur belum diatur). Sisa kuota belum dihitung.
+- Paling lama 90 hari per pengajuan; tanggal mulai paling lama 30 hari lalu; tanggal tidak boleh bertumpuk.
+- Pengaju bisa membatalkan selama masih menunggu.
+- Tidak ada yang bisa memutuskan pengajuannya sendiri. Perusahaan perlu minimal satu Admin/HRD agar pengajuan pegawai bisa diputuskan.
+- Koreksi absen belum dibuat.

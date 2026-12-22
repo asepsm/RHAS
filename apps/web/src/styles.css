@@ -316,3 +316,54 @@ select:focus-visible {
   background: #fff1dc;
   color: #8a4b00;
 }
+
+textarea {
+  display: block;
+  width: 100%;
+  height: 88px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid #b7c0d6;
+  border-radius: 8px;
+  color: #1f2a3d;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+textarea:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
+.two > * {
+  min-width: 0;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+}
+.split {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.link {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a3261f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.no {
+  border: 2px solid #a3261f;
+  background: #fff;
+  color: #a3261f;
+}
+.btn.alt {
+  flex: none;
+}
