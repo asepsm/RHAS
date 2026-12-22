@@ -38,7 +38,7 @@ export function App() {
   }
   const setUser = (user: SessionUser | null) => setState({ status: 'ready', user });
   return state.user ? (
-    <Shell user={state.user} onSignedOut={() => setUser(null)} />
+    <Shell user={state.user} onSignedOut={() => setUser(null)} onChanged={load} />
   ) : (
     <Login onSignedIn={setUser} />
   );

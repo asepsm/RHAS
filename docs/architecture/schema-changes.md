@@ -40,3 +40,14 @@ API dan web disajikan bersama di `127.0.0.1:9023`. Dengan `NODE_ENV=production`,
 
 - Sesi berupa cookie `HttpOnly`, berlaku 12 jam. Ganti kata sandi mengakhiri sesi lain.
 - Gagal login dibatasi 5 kali per akun per alamat IP dalam 15 menit.
+
+## Hak akses data
+
+| Data              | Superadmin | Admin/HRD | Pegawai |
+| ----------------- | ---------- | --------- | ------- |
+| Kantor dan radius | kelola     | -         | -       |
+| Profil perusahaan | kelola     | -         | -       |
+| Akun Admin/HRD    | kelola     | -         | -       |
+| Akun Pegawai      | kelola     | kelola    | -       |
+
+Setiap perubahan dicatat di `audit_log` (tanpa kata sandi). Akun dan kantor tidak dihapus, hanya dinonaktifkan.

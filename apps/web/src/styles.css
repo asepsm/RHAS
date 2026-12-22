@@ -170,3 +170,74 @@ input:focus-visible {
   outline: 3px solid #e08a00;
   outline-offset: 2px;
 }
+.btn.alt {
+  background: #fff;
+  color: #d6335c;
+  border: 2px solid #d6335c;
+}
+.warn {
+  color: #8a4b00;
+  font-weight: 700;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list:empty {
+  display: none;
+}
+.list li + li {
+  border-top: 1px solid #dde2ee;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row b,
+.row .muted {
+  display: block;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  color: #1f2a3d;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #d6335c;
+}
+
+select {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid #b7c0d6;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2a3d;
+  font: inherit;
+  font-size: 16px;
+}
+select:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
