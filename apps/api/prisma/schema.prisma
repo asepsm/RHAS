@@ -1,0 +1,577 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmployeeStatus {
+  pending
+  active
+  on_leave
+  suspended
+  terminated
+  retired
+
+  @@map("employee_status")
+}
+
+enum AttendanceStatus {
+  draft
+  present
+  absent
+  partial
+  corrected
+
+  @@map("attendance_status")
+}
+
+enum AttendanceEventType {
+  clock_in
+  clock_out
+  break_start
+  break_end
+  manual_entry
+  system_sync
+
+  @@map("attendance_event_type")
+}
+
+enum AttendanceCorrectionStatus {
+  pending
+  approved
+  rejected
+  cancelled
+
+  @@map("attendance_correction_status")
+}
+
+enum WorkScheduleStatus {
+  scheduled
+  confirmed
+  cancelled
+  exception
+
+  @@map("work_schedule_status")
+}
+
+enum LeaveRequestStatus {
+  draft
+  pending
+  approved
+  rejected
+  cancelled
+
+  @@map("leave_request_status")
+}
+
+enum ApprovalStatus {
+  pending
+  in_progress
+  approved
+  rejected
+  cancelled
+
+  @@map("approval_status")
+}
+
+enum ApprovalStepStatus {
+  pending
+  approved
+  rejected
+  skipped
+
+  @@map("approval_step_status")
+}
+
+model Company {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                  String
+  code                  String         @unique
+  timezone              String
+  metadata              Json?
+  isActive              Boolean        @default(true) @map("is_active")
+  deletedAt             DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  branchAsCompany       Branch[]       @relation("Branch_company")
+  departmentAsCompany   Department[]   @relation("Department_company")
+  positionAsCompany     Position[]     @relation("Position_company")
+  employeeAsCompany     Employee[]     @relation("Employee_company")
+  roleAsCompany         Role[]         @relation("Role_company")
+  workLocationAsCompany WorkLocation[] @relation("WorkLocation_company")
+  shiftAsCompany        Shift[]        @relation("Shift_company")
+  leaveTypeAsCompany    LeaveType[]    @relation("LeaveType_company")
+
+  @@map("company")
+}
+
+model Branch {
+  id                   String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId            String         @map("company_id") @db.Uuid
+  company              Company        @relation("Branch_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code                 String
+  name                 String
+  address              String?
+  isActive             Boolean        @default(true) @map("is_active")
+  deletedAt            DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  departmentAsBranch   Department[]   @relation("Department_branch")
+  employeeAsBranch     Employee[]     @relation("Employee_branch")
+  workLocationAsBranch WorkLocation[] @relation("WorkLocation_branch")
+
+  @@unique([companyId, code])
+  @@map("branch")
+}
+
+model Department {
+  id                   String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId            String     @map("company_id") @db.Uuid
+  company              Company    @relation("Department_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branchId             String?    @map("branch_id") @db.Uuid
+  branch               Branch?    @relation("Department_branch", fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code                 String
+  name                 String
+  isActive             Boolean    @default(true) @map("is_active")
+  deletedAt            DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  employeeAsDepartment Employee[] @relation("Employee_department")
+
+  @@unique([companyId, code])
+  @@index([branchId])
+  @@map("department")
+}
+
+model Position {
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String     @map("company_id") @db.Uuid
+  company            Company    @relation("Position_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code               String
+  title              String
+  grade              String?
+  isActive           Boolean    @default(true) @map("is_active")
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  employeeAsPosition Employee[] @relation("Employee_position")
+
+  @@unique([companyId, code])
+  @@map("position")
+}
+
+model Employee {
+  id                        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                 String            @map("company_id") @db.Uuid
+  company                   Company           @relation("Employee_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branchId                  String?           @map("branch_id") @db.Uuid
+  branch                    Branch?           @relation("Employee_branch", fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  departmentId              String?           @map("department_id") @db.Uuid
+  department                Department?       @relation("Employee_department", fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  positionId                String?           @map("position_id") @db.Uuid
+  position                  Position?         @relation("Employee_position", fields: [positionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employeeNumber            String?           @map("employee_number")
+  firstName                 String            @map("first_name")
+  lastName                  String            @map("last_name")
+  email                     String?
+  employmentStatus          EmployeeStatus    @default(pending) @map("employment_status")
+  dateHired                 DateTime?         @map("date_hired") @db.Date
+  dateTerminated            DateTime?         @map("date_terminated") @db.Date
+  metadata                  Json?
+  createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userAsEmployee            User[]            @relation("User_employee")
+  shiftAssignmentAsEmployee ShiftAssignment[] @relation("ShiftAssignment_employee")
+  workScheduleAsEmployee    WorkSchedule[]    @relation("WorkSchedule_employee")
+  attendanceAsEmployee      Attendance[]      @relation("Attendance_employee")
+  leaveRequestAsEmployee    LeaveRequest[]    @relation("LeaveRequest_employee")
+  activityAsEmployee        Activity[]        @relation("Activity_employee")
+  faceEnrollmentAsEmployee  FaceEnrollment[]  @relation("FaceEnrollment_employee")
+
+  @@unique([companyId, employeeNumber])
+  @@index([branchId])
+  @@index([departmentId])
+  @@index([employmentStatus])
+  @@map("employee")
+}
+
+model User {
+  id                                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId                            String?                @map("employee_id") @db.Uuid
+  employee                              Employee?              @relation("User_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  email                                 String                 @unique
+  username                              String?                @unique
+  passwordHash                          String                 @map("password_hash")
+  isActive                              Boolean                @default(true) @map("is_active")
+  lastLoginAt                           DateTime?              @map("last_login_at") @db.Timestamptz(6)
+  createdAt                             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                             DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userRoleAsUser                        UserRole[]             @relation("UserRole_user")
+  userRoleAsAssignedByUser              UserRole[]             @relation("UserRole_assignedByUser")
+  rolePermissionAsGrantedByUser         RolePermission[]       @relation("RolePermission_grantedByUser")
+  attendanceCorrectionAsRequestedByUser AttendanceCorrection[] @relation("AttendanceCorrection_requestedByUser")
+  attendanceCorrectionAsApprovedByUser  AttendanceCorrection[] @relation("AttendanceCorrection_approvedByUser")
+  leaveRequestAsCreatedByUser           LeaveRequest[]         @relation("LeaveRequest_createdByUser")
+  approvalRequestAsCreatedByUser        ApprovalRequest[]      @relation("ApprovalRequest_createdByUser")
+  approvalStepAsReviewerUser            ApprovalStep[]         @relation("ApprovalStep_reviewerUser")
+  approvalStepAsDecidedByUser           ApprovalStep[]         @relation("ApprovalStep_decidedByUser")
+  auditLogAsActorUser                   AuditLog[]             @relation("AuditLog_actorUser")
+
+  @@index([employeeId])
+  @@map("user")
+}
+
+model Role {
+  id                         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                  String           @map("company_id") @db.Uuid
+  company                    Company          @relation("Role_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name                       String
+  code                       String
+  description                String?
+  isActive                   Boolean          @default(true) @map("is_active")
+  deletedAt                  DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt                  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userRoleAsRole             UserRole[]       @relation("UserRole_role")
+  rolePermissionAsRole       RolePermission[] @relation("RolePermission_role")
+  approvalStepAsReviewerRole ApprovalStep[]   @relation("ApprovalStep_reviewerRole")
+
+  @@unique([companyId, code])
+  @@map("role")
+}
+
+model Permission {
+  id                         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String
+  code                       String           @unique
+  description                String?
+  isActive                   Boolean          @default(true) @map("is_active")
+  deletedAt                  DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt                  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  rolePermissionAsPermission RolePermission[] @relation("RolePermission_permission")
+
+  @@map("permission")
+}
+
+model UserRole {
+  userId           String   @map("user_id") @db.Uuid
+  user             User     @relation("UserRole_user", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roleId           String   @map("role_id") @db.Uuid
+  role             Role     @relation("UserRole_role", fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignedByUserId String?  @map("assigned_by_user_id") @db.Uuid
+  assignedByUser   User?    @relation("UserRole_assignedByUser", fields: [assignedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignedAt       DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_role")
+}
+
+model RolePermission {
+  roleId          String     @map("role_id") @db.Uuid
+  role            Role       @relation("RolePermission_role", fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  permissionId    String     @map("permission_id") @db.Uuid
+  permission      Permission @relation("RolePermission_permission", fields: [permissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantedByUserId String?    @map("granted_by_user_id") @db.Uuid
+  grantedByUser   User?      @relation("RolePermission_grantedByUser", fields: [grantedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantedAt       DateTime   @default(now()) @map("granted_at") @db.Timestamptz(6)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permission")
+}
+
+model WorkLocation {
+  id                            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                     String            @map("company_id") @db.Uuid
+  company                       Company           @relation("WorkLocation_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branchId                      String?           @map("branch_id") @db.Uuid
+  branch                        Branch?           @relation("WorkLocation_branch", fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code                          String
+  name                          String
+  address                       String?
+  latitude                      Decimal?          @db.Decimal(10, 7)
+  longitude                     Decimal?          @db.Decimal(10, 7)
+  radiusMeters                  Int               @default(100) @map("radius_meters")
+  timezone                      String?
+  metadata                      Json?
+  isActive                      Boolean           @default(true) @map("is_active")
+  deletedAt                     DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt                     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                     DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deviceAsWorkLocation          Device[]          @relation("Device_workLocation")
+  attendanceEventAsWorkLocation AttendanceEvent[] @relation("AttendanceEvent_workLocation")
+
+  @@unique([companyId, code])
+  @@map("work_location")
+}
+
+model Shift {
+  id                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId              String            @map("company_id") @db.Uuid
+  company                Company           @relation("Shift_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code                   String
+  name                   String
+  startTime              DateTime          @map("start_time") @db.Time(0)
+  endTime                DateTime          @map("end_time") @db.Time(0)
+  graceMinutes           Int?              @map("grace_minutes")
+  breakPeriods           Json?             @map("break_periods")
+  isActive               Boolean           @default(true) @map("is_active")
+  deletedAt              DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shiftAssignmentAsShift ShiftAssignment[] @relation("ShiftAssignment_shift")
+  workScheduleAsShift    WorkSchedule[]    @relation("WorkSchedule_shift")
+
+  @@unique([companyId, code])
+  @@map("shift")
+}
+
+model ShiftAssignment {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId String    @map("employee_id") @db.Uuid
+  employee   Employee  @relation("ShiftAssignment_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  shiftId    String    @map("shift_id") @db.Uuid
+  shift      Shift     @relation("ShiftAssignment_shift", fields: [shiftId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  startDate  DateTime  @map("start_date") @db.Date
+  endDate    DateTime? @map("end_date") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([employeeId, startDate, endDate])
+  @@index([shiftId])
+  @@map("shift_assignment")
+}
+
+model WorkSchedule {
+  id                       String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId               String             @map("employee_id") @db.Uuid
+  employee                 Employee           @relation("WorkSchedule_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  shiftId                  String             @map("shift_id") @db.Uuid
+  shift                    Shift              @relation("WorkSchedule_shift", fields: [shiftId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  scheduleDate             DateTime           @map("schedule_date") @db.Date
+  status                   WorkScheduleStatus @default(scheduled)
+  notes                    String?
+  createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  attendanceAsWorkSchedule Attendance[]       @relation("Attendance_workSchedule")
+
+  @@unique([employeeId, scheduleDate])
+  @@index([scheduleDate])
+  @@map("work_schedule")
+}
+
+model Attendance {
+  id                               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId                       String                 @map("employee_id") @db.Uuid
+  employee                         Employee               @relation("Attendance_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workScheduleId                   String?                @map("work_schedule_id") @db.Uuid
+  workSchedule                     WorkSchedule?          @relation("Attendance_workSchedule", fields: [workScheduleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workDate                         DateTime               @map("work_date") @db.Date
+  status                           AttendanceStatus       @default(draft)
+  metadata                         Json?
+  createdAt                        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                        DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  attendanceEventAsAttendance      AttendanceEvent[]      @relation("AttendanceEvent_attendance")
+  attendanceCorrectionAsAttendance AttendanceCorrection[] @relation("AttendanceCorrection_attendance")
+
+  @@unique([employeeId, workDate])
+  @@index([workDate])
+  @@index([status])
+  @@map("attendance")
+}
+
+model Device {
+  id                      String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workLocationId          String?           @map("work_location_id") @db.Uuid
+  workLocation            WorkLocation?     @relation("Device_workLocation", fields: [workLocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deviceIdentifier        String            @unique @map("device_identifier")
+  model                   String?
+  metadata                Json?
+  isActive                Boolean           @default(true) @map("is_active")
+  deletedAt               DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  attendanceEventAsDevice AttendanceEvent[] @relation("AttendanceEvent_device")
+
+  @@map("device")
+}
+
+model AttendanceEvent {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attendanceId      String              @map("attendance_id") @db.Uuid
+  attendance        Attendance          @relation("AttendanceEvent_attendance", fields: [attendanceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workLocationId    String?             @map("work_location_id") @db.Uuid
+  workLocation      WorkLocation?       @relation("AttendanceEvent_workLocation", fields: [workLocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deviceId          String?             @map("device_id") @db.Uuid
+  device            Device?             @relation("AttendanceEvent_device", fields: [deviceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  eventType         AttendanceEventType @map("event_type")
+  occurredAt        DateTime            @map("occurred_at") @db.Timestamptz(6)
+  latitude          Decimal?            @db.Decimal(10, 7)
+  longitude         Decimal?            @db.Decimal(10, 7)
+  accuracy          Decimal?
+  distanceMeters    Decimal?            @map("distance_meters")
+  evidenceReference String?             @map("evidence_reference")
+  faceVerified      Boolean?            @map("face_verified")
+  faceMatchScore    Decimal?            @map("face_match_score") @db.Decimal(5, 4)
+  metadata          Json?
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([attendanceId, occurredAt])
+  @@index([eventType])
+  @@map("attendance_event")
+}
+
+model AttendanceCorrection {
+  id                                    String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attendanceId                          String                     @map("attendance_id") @db.Uuid
+  attendance                            Attendance                 @relation("AttendanceCorrection_attendance", fields: [attendanceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requestedByUserId                     String                     @map("requested_by_user_id") @db.Uuid
+  requestedByUser                       User                       @relation("AttendanceCorrection_requestedByUser", fields: [requestedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approvedByUserId                      String?                    @map("approved_by_user_id") @db.Uuid
+  approvedByUser                        User?                      @relation("AttendanceCorrection_approvedByUser", fields: [approvedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  correctedValues                       Json                       @map("corrected_values")
+  reason                                String?
+  status                                AttendanceCorrectionStatus @default(pending)
+  decidedAt                             DateTime?                  @map("decided_at") @db.Timestamptz(6)
+  createdAt                             DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  approvalRequestAsAttendanceCorrection ApprovalRequest?           @relation("ApprovalRequest_attendanceCorrection")
+
+  @@index([attendanceId])
+  @@index([status])
+  @@map("attendance_correction")
+}
+
+model LeaveType {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId               String         @map("company_id") @db.Uuid
+  company                 Company        @relation("LeaveType_company", fields: [companyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  code                    String
+  name                    String
+  description             String?
+  isPaid                  Boolean        @default(false) @map("is_paid")
+  isActive                Boolean        @default(true) @map("is_active")
+  deletedAt               DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  leaveRequestAsLeaveType LeaveRequest[] @relation("LeaveRequest_leaveType")
+
+  @@unique([companyId, code])
+  @@map("leave_type")
+}
+
+model LeaveRequest {
+  id                            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId                    String             @map("employee_id") @db.Uuid
+  employee                      Employee           @relation("LeaveRequest_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  leaveTypeId                   String             @map("leave_type_id") @db.Uuid
+  leaveType                     LeaveType          @relation("LeaveRequest_leaveType", fields: [leaveTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdByUserId               String             @map("created_by_user_id") @db.Uuid
+  createdByUser                 User               @relation("LeaveRequest_createdByUser", fields: [createdByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  startDate                     DateTime           @map("start_date") @db.Date
+  endDate                       DateTime           @map("end_date") @db.Date
+  numberOfDays                  Decimal            @map("number_of_days") @db.Decimal(6, 2)
+  reason                        String?
+  status                        LeaveRequestStatus @default(draft)
+  createdAt                     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                     DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  approvalRequestAsLeaveRequest ApprovalRequest?   @relation("ApprovalRequest_leaveRequest")
+
+  @@index([employeeId, startDate, endDate])
+  @@index([status])
+  @@map("leave_request")
+}
+
+model ApprovalRequest {
+  id                            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leaveRequestId                String?               @map("leave_request_id") @db.Uuid
+  leaveRequest                  LeaveRequest?         @relation("ApprovalRequest_leaveRequest", fields: [leaveRequestId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attendanceCorrectionId        String?               @map("attendance_correction_id") @db.Uuid
+  attendanceCorrection          AttendanceCorrection? @relation("ApprovalRequest_attendanceCorrection", fields: [attendanceCorrectionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdByUserId               String                @map("created_by_user_id") @db.Uuid
+  createdByUser                 User                  @relation("ApprovalRequest_createdByUser", fields: [createdByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  status                        ApprovalStatus        @default(pending)
+  createdAt                     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                     DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  approvalStepAsApprovalRequest ApprovalStep[]        @relation("ApprovalStep_approvalRequest")
+
+  @@unique([leaveRequestId])
+  @@unique([attendanceCorrectionId])
+  @@index([status])
+  @@map("approval_request")
+}
+
+model ApprovalStep {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  approvalRequestId String             @map("approval_request_id") @db.Uuid
+  approvalRequest   ApprovalRequest    @relation("ApprovalStep_approvalRequest", fields: [approvalRequestId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewerUserId    String?            @map("reviewer_user_id") @db.Uuid
+  reviewerUser      User?              @relation("ApprovalStep_reviewerUser", fields: [reviewerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewerRoleId    String?            @map("reviewer_role_id") @db.Uuid
+  reviewerRole      Role?              @relation("ApprovalStep_reviewerRole", fields: [reviewerRoleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  decidedByUserId   String?            @map("decided_by_user_id") @db.Uuid
+  decidedByUser     User?              @relation("ApprovalStep_decidedByUser", fields: [decidedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stepOrder         Int                @map("step_order")
+  status            ApprovalStepStatus @default(pending)
+  decidedAt         DateTime?          @map("decided_at") @db.Timestamptz(6)
+  notes             String?
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([approvalRequestId, stepOrder])
+  @@index([status])
+  @@map("approval_step")
+}
+
+model AuditLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorUserId   String?  @map("actor_user_id") @db.Uuid
+  actorUser     User?    @relation("AuditLog_actorUser", fields: [actorUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  entityType    String   @map("entity_type")
+  entityId      String?  @map("entity_id") @db.Uuid
+  action        String
+  occurredAt    DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  delta         Json?
+  correlationId String?  @map("correlation_id") @db.Uuid
+  requestId     String?  @map("request_id")
+  ipAddress     String?  @map("ip_address")
+  userAgent     String?  @map("user_agent")
+
+  @@index([entityType, entityId, occurredAt])
+  @@index([occurredAt])
+  @@map("audit_log")
+}
+
+model Activity {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId     String   @map("employee_id") @db.Uuid
+  employee       Employee @relation("Activity_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  title          String
+  description    String?
+  photoReference String?  @map("photo_reference")
+  activityDate   DateTime @map("activity_date") @db.Date
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([employeeId, activityDate])
+  @@map("activity")
+}
+
+model FaceEnrollment {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId  String   @map("employee_id") @db.Uuid
+  employee    Employee @relation("FaceEnrollment_employee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  descriptor  Float[]
+  modelName   String   @map("model_name")
+  consentedAt DateTime @map("consented_at") @db.Timestamptz(6)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([employeeId])
+  @@map("face_enrollment")
+}

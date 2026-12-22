@@ -5,7 +5,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default [
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '.turbo/**'],
+    ignores: ['**/dist/**', '**/node_modules/**', '.turbo/**', '**/generated/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
