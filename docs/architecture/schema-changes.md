@@ -25,13 +25,18 @@ Sumber skema: `apps/api/prisma/schema.prisma`.
 - Pengajuan pegawai disetujui Admin/HRD.
 - Pengajuan Admin/HRD disetujui Superadmin.
 
-Peran awal: `EMPLOYEE`, `HR_ADMIN`, `SUPERADMIN` (diisi pada tahap login).
+Peran awal: `EMPLOYEE`, `HR_ADMIN`, `SUPERADMIN` (dibuat oleh `pnpm db:seed`).
 
-## Menjalankan migrasi di server
+## Menjalankan di server (aaPanel Node Project)
 
-Isi `DATABASE_URL` di `apps/api/.env`, lalu dari `apps/api`:
+1. Salin `.env.example` ke `apps/api/.env`, isi nilainya, dan set `NODE_ENV=production`.
+2. Dari folder utama: `pnpm install` lalu `pnpm build`.
+3. Dari `apps/api`: `pnpm db:migrate`, lalu `pnpm db:seed` (sekali saja).
+4. Di aaPanel, direktori proyek `apps/api`, perintah jalan `pnpm start`.
 
-```bash
-pnpm db:migrate
-pnpm build
-```
+API dan web disajikan bersama di `127.0.0.1:9023`. Dengan `NODE_ENV=production`, login hanya bekerja lewat HTTPS (Cloudflare Tunnel).
+
+## Login
+
+- Sesi berupa cookie `HttpOnly`, berlaku 12 jam. Ganti kata sandi mengakhiri sesi lain.
+- Gagal login dibatasi 5 kali per akun per alamat IP dalam 15 menit.
