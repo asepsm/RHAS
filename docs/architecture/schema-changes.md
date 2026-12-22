@@ -51,3 +51,13 @@ API dan web disajikan bersama di `127.0.0.1:9023`. Dengan `NODE_ENV=production`,
 | Akun Pegawai      | kelola     | kelola    | -       |
 
 Setiap perubahan dicatat di `audit_log` (tanpa kata sandi). Akun dan kantor tidak dihapus, hanya dinonaktifkan.
+
+## Aturan absen
+
+- Jarak dan radius dihitung di server. Waktu absen memakai jam server.
+- GPS dengan akurasi lebih buruk dari 100 m ditolak.
+- Satu kali Masuk dan satu kali Pulang per tanggal kerja (zona waktu perusahaan).
+- Absen Masuk yang belum ditutup masih bisa Pulang sampai 16 jam (shift lewat tengah malam).
+- Jadwal dan shift belum dipakai: keterlambatan belum dihitung.
+- Koordinat dikirim oleh HP, sehingga aplikasi GPS palsu belum bisa dideteksi.
+- Verifikasi wajah belum aktif.

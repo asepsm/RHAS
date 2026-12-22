@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type SessionUser } from './api';
+import { Attendance } from './Attendance';
 import { Employees } from './Employees';
 import { Icon, LABELS, MENUS, ROLE_NAMES, type Page } from './menus';
 import { Offices } from './Offices';
@@ -64,6 +65,8 @@ export function Shell({
         )}
         {page === 'profil' ? (
           <Profile user={user} onChanged={onChanged} />
+        ) : page === 'dashboard' && user.role !== 'SUPERADMIN' ? (
+          <Attendance />
         ) : page === 'kantor' ? (
           <Offices />
         ) : page === 'pegawai' ? (

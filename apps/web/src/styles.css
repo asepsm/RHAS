@@ -241,3 +241,78 @@ select:focus-visible {
   outline: 3px solid #e08a00;
   outline-offset: 2px;
 }
+
+.hero {
+  text-align: center;
+}
+.date {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eceef2;
+  font-size: 14px;
+}
+.clock {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: #f7f7f9;
+  font-size: 13px;
+}
+.status div + div {
+  border-left: 1px solid #dde2ee;
+}
+.status dt {
+  color: #4d5a78;
+}
+.status dd {
+  margin: 0;
+  font-weight: 700;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.punch {
+  min-height: 64px;
+  border: 0;
+  border-radius: 12px;
+  background: #d6335c;
+  color: #fff;
+  font:
+    700 20px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.punch small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.punch:disabled {
+  background: #d5dbe9;
+  color: #414d6b;
+  cursor: default;
+}
+.pill {
+  padding: 8px 12px;
+  border-radius: 99px;
+  background: #e3f6ec;
+  color: #0b6e4b;
+  font-size: 13px;
+}
+.pill.away {
+  border-radius: 12px;
+  background: #fff1dc;
+  color: #8a4b00;
+}
