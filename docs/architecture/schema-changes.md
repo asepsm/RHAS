@@ -70,3 +70,9 @@ Setiap perubahan dicatat di `audit_log` (tanpa kata sandi). Akun dan kantor tida
 - Pengaju bisa membatalkan selama masih menunggu.
 - Tidak ada yang bisa memutuskan pengajuannya sendiri. Perusahaan perlu minimal satu Admin/HRD agar pengajuan pegawai bisa diputuskan.
 - Koreksi absen belum dibuat.
+
+## Riwayat, kegiatan, dan aktivitas
+
+- Pegawai dan Admin/HRD melihat riwayat sendiri per bulan. Admin/HRD juga melihat kehadiran semua pegawai per tanggal.
+- Kegiatan dicatat oleh Pegawai; hanya bisa dihapus pemiliknya pada hari yang sama. Foto belum didukung.
+- Aktivitas (Superadmin) menampilkan absen dan perubahan data per tanggal, maksimal 200 baris. Login tidak dicatat.

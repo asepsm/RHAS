@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Activities } from './Activities';
+import { ActivityLog } from './ActivityLog';
 import { api, type SessionUser } from './api';
 import { Approvals } from './Approvals';
 import { Dashboard } from './Dashboard';
 import { Employees } from './Employees';
+import { History } from './History';
 import { Icon, LABELS, MENUS, ROLE_NAMES, type Page } from './menus';
 import { Offices } from './Offices';
 import { Profile } from './Profile';
@@ -70,16 +73,17 @@ export function Shell({
           <Dashboard role={user.role} />
         ) : page === 'approval' ? (
           <Approvals actor={user.role} />
+        ) : page === 'riwayat' ? (
+          <History role={user.role} />
+        ) : page === 'kegiatan' ? (
+          <Activities />
+        ) : page === 'aktivitas' ? (
+          <ActivityLog />
         ) : page === 'kantor' ? (
           <Offices />
         ) : page === 'pegawai' ? (
           <Employees actor={user.role} />
-        ) : (
-          <section className="card">
-            <h1>{LABELS[page]}</h1>
-            <p className="muted">Halaman ini belum tersedia.</p>
-          </section>
-        )}
+        ) : null}
       </main>
       <nav aria-label="Menu utama">
         {pages.map((item) => (

@@ -4,6 +4,7 @@ import { db } from '../../core/db.js';
 import { AppError } from '../../core/errors/AppError.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { audit } from '../../shared/audit.js';
+import { DAY_MS, dateField } from '../../shared/dates.js';
 import { idParam, textField } from '../../shared/input.js';
 import { successResponse } from '../../shared/responses/success.js';
 import { ROLE_NAMES } from '../auth/roles.js';
@@ -11,7 +12,6 @@ import { requireAuth, requireRole } from '../auth/session.js';
 import type { SessionUser } from '../auth/user.js';
 import { workDate } from '../attendance/geo.js';
 
-const DAY = 86_400_000;
 const MAX_DAYS = 90;
 // Izin atau sakit boleh diajukan menyusul sampai sekian hari
 const MAX_BACKDATE_DAYS = 30;
@@ -20,17 +20,6 @@ const DEFAULT_TYPES = [
   { code: 'IZIN', name: 'Izin', isPaid: false },
   { code: 'SAKIT', name: 'Sakit', isPaid: true },
 ];
-
-function dateField(value: unknown, label: string): Date {
-  const text = typeof value === 'string' ? value : '';
-  const date = new Date(`${text}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(date.getTime())) {
-    throw new AppError(`${label} tidak valid`, 400);
-  }
-  // Menolak tanggal seperti 30 Februari
-  if (date.toISOString().slice(0, 10) !== text) throw new AppError(`${label} tidak valid`, 400);
-  return date;
-}
 
 const include = {
   leaveType: true,
@@ -98,10 +87,10 @@ export function leaveRoutes(): ExpressRouter {
 
     const company = await db.company.findUniqueOrThrow({ where: { id: user.companyId } });
     const today = workDate(new Date(), company.timezone).getTime();
-    const days = (endDate.getTime() - startDate.getTime()) / DAY + 1;
+    const days = (endDate.getTime() - startDate.getTime()) / DAY_MS + 1;
     if (days < 1) throw new AppError('Tanggal selesai sebelum tanggal mulai', 400);
     if (days > MAX_DAYS) throw new AppError(`Paling lama ${MAX_DAYS} hari`, 400);
-    if (startDate.getTime() < today - MAX_BACKDATE_DAYS * DAY) {
+    if (startDate.getTime() < today - MAX_BACKDATE_DAYS * DAY_MS) {
       throw new AppError(`Tanggal mulai paling lama ${MAX_BACKDATE_DAYS} hari lalu`, 400);
     }
     const type = await db.leaveType.findFirst({
