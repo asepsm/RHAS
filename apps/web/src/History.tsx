@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Role } from './api';
 import { clockTime, dayName, todayValue } from './dates';
 import { Status } from './Status';
+import { TeamActivities } from './TeamActivities';
 import { useData } from './useData';
 
 interface Times {
@@ -9,6 +10,12 @@ interface Times {
   clockIn: string | null;
   clockOut: string | null;
 }
+
+const TABS = [
+  ['mine', 'Saya'],
+  ['team', 'Pegawai'],
+  ['activities', 'Kegiatan'],
+] as const;
 
 function Line({ row, zone, open }: { row: Times; zone: string; open: boolean }) {
   const time = (value: string) => clockTime(value, zone);
@@ -28,29 +35,25 @@ function Line({ row, zone, open }: { row: Times; zone: string; open: boolean }) 
 }
 
 export function History({ role }: { role: Role }) {
-  const [team, setTeam] = useState(false);
+  const [tab, setTab] = useState<'mine' | 'team' | 'activities'>('mine');
   return (
     <section className="card">
       <h1>Riwayat</h1>
       {role === 'HR_ADMIN' && (
-        <div className="two">
-          <button
-            className={team ? 'btn alt' : 'btn'}
-            aria-pressed={!team}
-            onClick={() => setTeam(false)}
-          >
-            Saya
-          </button>
-          <button
-            className={team ? 'btn' : 'btn alt'}
-            aria-pressed={team}
-            onClick={() => setTeam(true)}
-          >
-            Semua pegawai
-          </button>
+        <div className="tabs">
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              className={tab === key ? 'btn' : 'btn alt'}
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
-      {team ? <Team /> : <Mine />}
+      {tab === 'mine' ? <Mine /> : tab === 'team' ? <Team /> : <TeamActivities />}
     </section>
   );
 }

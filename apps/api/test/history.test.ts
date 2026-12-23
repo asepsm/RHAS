@@ -158,6 +158,39 @@ test(
       assert.deepEqual(Buffer.from(await got.arrayBuffer()), jpeg);
       assert.equal((await other.raw(path)).status, 404);
       assert.equal((await fetch(base + path)).status, 401);
+      // Admin/HRD boleh melihat, tapi tidak menghapus; Superadmin tidak punya layar ini
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(
+        new Date(created.occurredAt),
+      );
+      const team = (await hr(`/activities/team?date=${day}`)).data.rows;
+      assert.deepEqual(
+        team.map((row: any) => [row.employeeName, row.title, row.hasPhoto]),
+        [['staf', 'Pasang alat', true]],
+      );
+      assert.equal((await hr.raw(path)).status, 200);
+      assert.equal((await boss.raw(path)).status, 403);
+      const elsewhere = await db.company.create({
+        data: { code: `${tag}x`, name: 'PT Lain', timezone: 'Asia/Jakarta' },
+      });
+      const otherRole = await db.role.create({
+        data: { companyId: elsewhere.id, code: 'HR_ADMIN', name: 'HR' },
+      });
+      await db.user.create({
+        data: {
+          email: `${tag}asing@uji.test`,
+          passwordHash: await hashPassword(password),
+          userRoleAsUser: { create: { roleId: otherRole.id } },
+        },
+      });
+      const outsider = await session('asing');
+      assert.equal((await outsider.raw(path)).status, 404);
+      assert.deepEqual((await outsider(`/activities/team?date=${day}`)).data.rows, []);
+      await db.userRole.deleteMany({ where: { roleId: otherRole.id } });
+      await db.user.delete({ where: { email: `${tag}asing@uji.test` } });
+      await db.role.delete({ where: { id: otherRole.id } });
+      await db.company.delete({ where: { id: elsewhere.id } });
+      assert.equal((await staff(`/activities/team?date=${day}`)).status, 403);
+      assert.equal((await hr(`/activities/${created.id}/delete`, {})).status, 403);
       assert.equal((await staff(`/activities/${created.id}/delete`, {})).status, 200);
       assert.equal(readdirSync(uploads).length, 0);
     });

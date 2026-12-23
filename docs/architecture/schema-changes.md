@@ -81,5 +81,5 @@ Setiap perubahan dicatat di `audit_log` (tanpa kata sandi). Akun dan kantor tida
 
 - Opsional, satu foto per kegiatan. Aplikasi memperkecilnya (sisi terpanjang 1280 px) dan membuang data tersembunyi sebelum dikirim.
 - Server hanya menerima JPEG, paling besar 2 MB, dan menyimpannya di `apps/api/uploads` (ubah dengan `UPLOAD_DIR`).
-- Saat ini hanya pemiliknya yang bisa membuka foto.
+- Foto bisa dibuka pemiliknya dan Admin/HRD perusahaan yang sama (Riwayat, tab Kegiatan). Superadmin tidak.
 - Folder foto harus ikut dicadangkan bersama database, dan jangan ditimpa saat memperbarui aplikasi.

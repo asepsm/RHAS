@@ -394,3 +394,12 @@ textarea:focus-visible {
   background: #f7f7f9;
   object-fit: contain;
 }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tabs .btn {
+  font-size: 14px;
+}
