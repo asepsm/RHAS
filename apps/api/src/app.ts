@@ -17,7 +17,11 @@ export function createApp(): Express {
   // cloudflared berjalan di mesin yang sama
   app.set('trust proxy', 'loopback');
   app.use(helmet());
-  app.use(express.json({ limit: '100kb' }));
+  const smallJson = express.json({ limit: '100kb' });
+  // Kegiatan membawa foto; batasnya diatur di modulnya, setelah pengguna terbukti login
+  app.use((req, res, next) =>
+    req.path.startsWith('/api/activities') ? next() : smallJson(req, res, next),
+  );
   app.use(morgan('dev'));
 
   app.use('/api', apiRoutes());

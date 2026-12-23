@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
@@ -16,4 +17,6 @@ export const env = {
   NODE_ENV,
   IS_PRODUCTION: NODE_ENV === 'production',
   JWT_SECRET: jwtSecret,
+  // Foto kegiatan. Harus ikut dicadangkan bersama database.
+  UPLOAD_DIR: process.env.UPLOAD_DIR || fileURLToPath(new URL('../../uploads', import.meta.url)),
 };

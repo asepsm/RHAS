@@ -367,3 +367,30 @@ textarea:focus-visible {
 .btn.alt {
   flex: none;
 }
+
+.file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
+.photo {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  border-radius: 10px;
+  background: #f7f7f9;
+  object-fit: contain;
+}
