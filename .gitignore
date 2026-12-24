@@ -26,3 +26,9 @@ pnpm-lock.yaml
 
 .vscode
 node_modules
+
+# Prisma Client (dibuat otomatis)
+apps/api/src/generated/
+
+# Foto yang diunggah pengguna
+apps/api/uploads/
